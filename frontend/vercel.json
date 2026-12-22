@@ -29,7 +29,7 @@
           "value": "Content-Type, Authorization"
         },
     
-    }
+    {
   "cleanUrls": true,
   "trailingSlash": false
-}
+    }
