@@ -1,12 +1,12 @@
 const CONFIG = (function () {
   const host = window.location.hostname;
-  const protocolo = window.location.protocol;
+  const esLocal = host === 'localhost' || host === '127.0.0.1';
 
-  // Las variables ENV_* se inyectan en runtime desde vercel.json o el HTML
   return {
-    USUARIOS_URL: window.ENV_USUARIOS_URL || `${protocolo}//${host === 'localhost' ? 'localhost:3001' : host}`,
-    PELICULAS_URL: window.ENV_PELICULAS_URL || `${protocolo}//${host === 'localhost' ? 'localhost:3002' : host}`,
-    SALAS_URL: window.ENV_SALAS_URL || `${protocolo}//${host === 'localhost' ? 'localhost:3003' : host}`,
-    RESERVAS_URL: window.ENV_RESERVAS_URL || `${protocolo}//${host === 'localhost' ? 'localhost:3004' : host}`
+    USUARIOS_URL: window.ENV_USUARIOS_URL || (esLocal ? 'http://localhost:3001' : 'https://usuarios-boleteria.onrender.com'),
+    PELICULAS_URL: window.ENV_PELICULAS_URL || (esLocal ? 'http://localhost:3002' : 'https://api-boleteria.onrender.com'),
+    SALAS_URL: window.ENV_SALAS_URL || (esLocal ? 'http://localhost:3003' : 'https://salas-boleteria.onrender.com'),
+    RESERVAS_URL: window.ENV_RESERVAS_URL || (esLocal ? 'http://localhost:3004' : 'https://boleteria-cine.onrender.com')
   };
 })();
+
