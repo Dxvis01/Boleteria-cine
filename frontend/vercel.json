@@ -11,14 +11,7 @@
     {
       "src": "/(.*)",
       "dest": "/index.html"
-    }
-  ],
-  "env": {
-    "ENV_PELICULAS_URL": "@peliculas_url",
-    "ENV_USUARIOS_URL": "@usuarios_url",
-    "ENV_SALAS_URL": "@salas_url",
-    "ENV_RESERVAS_URL": "@reservas_url"
-  },
+    },
   "headers": [
     {
       "source": "/(.*)",
