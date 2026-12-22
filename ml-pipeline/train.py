@@ -172,6 +172,8 @@ def guardar_artefactos(encoder, st_model, codificadores, scaler_dur, mapa_clas, 
 
     print(f'Artefactos guardados en {model_path}/')
     return str(encoder_path), str(codificadores_path)
+
+def guardar_vectores_en_mongo(ids, vectores, modelo_version):
     client = MongoClient(MONGO_URI, serverSelectionTimeoutMS=15000)
     db = client[DB_NAME]
     fecha = datetime.utcnow()
