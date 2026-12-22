@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lumière Cinema</title>
+    <link rel="stylesheet" href="css/style.css?v=4">
+</head>
+<body>
+    <nav id="navbar">
+        <div class="nav-brand">Lumière Cinema</div>
+        <div class="nav-links">
+            <a href="#" id="nav-cartelera" onclick="App.cartelera()">Cartelera</a>
+            <a href="#" id="nav-misreservas" onclick="App.misReservas()" style="display:none;">Mis Reservas</a>
+            <span id="nav-usuario" style="display:none;"></span>
+            <a href="#" id="nav-logout" onclick="App.logout()" style="display:none;">Salir</a>
+            <a href="#" id="nav-login" onclick="App.showLogin()">Iniciar Sesion</a>
+            <a href="#" id="nav-registro" onclick="App.showRegistro()">Registrarse</a>
+        </div>
+    </nav>
+
+    <main id="app"></main>
+
+    <footer>
+        <div class="full-brand">FULL</div>
+    </footer>
+
+    <script>
+        // Inyeccion de variables de entorno en runtime (Vercel/Render)
+        // Se pueden sobrescribir antes de cargar config.js
+        window.ENV_USUARIOS_URL = window.ENV_USUARIOS_URL || null;
+        window.ENV_PELICULAS_URL = window.ENV_PELICULAS_URL || null;
+        window.ENV_SALAS_URL = window.ENV_SALAS_URL || null;
+        window.ENV_RESERVAS_URL = window.ENV_RESERVAS_URL || null;
+    </script>
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/cartelera.js"></script>
+    <script src="js/reservas.js"></script>
+    <script>
+        const App = {
+            init() {
+                Auth.init();
+                this.cartelera();
+            },
+            showLogin() { Auth.showLogin(); },
+            showRegistro() { Auth.showRegistro(); },
+            cartelera() { Cartelera.mostrar(); },
+            misReservas() { Reservas.mostrarMisReservas(); },
+            logout() { Auth.logout(); }
+        };
+        App.init();
+    </script>
+</body>
+</html>

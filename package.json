@@ -1,0 +1,23 @@
+{
+  "name": "boleteria-cine",
+  "version": "1.0.0",
+  "description": "Sistema de Boleteria de Cine - Monorepo",
+  "scripts": {
+    "dev": "concurrently \"npm run dev:usuarios\" \"npm run dev:peliculas\" \"npm run dev:salas\" \"npm run dev:reservas\"",
+    "dev:usuarios": "cd ms-usuarios && node index.js",
+    "dev:peliculas": "cd ms-peliculas && node index.js",
+    "dev:salas": "cd ms-salas && node index.js",
+    "dev:reservas": "cd ms-reservas && node index.js",
+    "seed": "cd ms-peliculas && node seed.js",
+    "seed:salas": "cd ms-salas && node seed.js",
+    "seed:all": "npm run seed && npm run seed:salas",
+    "scraper": "cd ms-peliculas/scraper && node scraper.js",
+    "train": "cd ml-pipeline && python train.py",
+    "install:peliculas": "cd ms-peliculas && npm install",
+    "install:scraper": "cd ms-peliculas/scraper && npm install",
+    "install:ml": "cd ml-pipeline && pip install -r requirements.txt"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}

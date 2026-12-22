@@ -1,0 +1,169 @@
+version: "3.8"
+
+services:
+  mongodb:
+    image: mongo:6
+    container_name: boleteria-mongodb
+    ports:
+      - "27017:27017"
+    environment:
+      - MONGO_INITDB_ROOT_USERNAME=${MONGO_ROOT_USERNAME:-admin}
+      - MONGO_INITDB_ROOT_PASSWORD=${MONGO_ROOT_PASSWORD:-changeme}
+      - MONGO_INITDB_DATABASE=boleteria-peliculas
+    volumes:
+      - mongo-data:/data/db
+    networks:
+      - boleteria-net
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.runCommand({ ping: 1 })"]
+      interval: 10s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+
+  ms-usuarios:
+    build: ./ms-usuarios
+    container_name: ms-usuarios
+    ports:
+      - "3001:3001"
+    env_file:
+      - .env
+    environment:
+      - MONGO_URI=mongodb://${MONGO_ROOT_USERNAME:-admin}:${MONGO_ROOT_PASSWORD:-changeme}@mongodb:27017/boleteria-usuarios?authSource=admin
+      - JWT_SECRET=${JWT_SECRET}
+      - PORT=3001
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    networks:
+      - boleteria-net
+
+  ms-peliculas:
+    build: ./ms-peliculas
+    container_name: ms-peliculas
+    ports:
+      - "3002:3002"
+    env_file:
+      - .env
+    environment:
+      - MONGO_URI=mongodb://${MONGO_ROOT_USERNAME:-admin}:${MONGO_ROOT_PASSWORD:-changeme}@mongodb:27017/boleteria-peliculas?authSource=admin
+      - PORT=3002
+      - FRONTEND_URL=${FRONTEND_URL}
+      - JWT_SECRET=${JWT_SECRET}
+      - SCRAPER_SECRET_TOKEN=${SCRAPER_SECRET_TOKEN}
+      - DB_NAME=boleteria-peliculas
+      - MODELO_VERSION=${MODELO_VERSION}
+      - LATENT_DIM=${LATENT_DIM}
+      - EMBEDDING_MODEL=${EMBEDDING_MODEL}
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    networks:
+      - boleteria-net
+
+  ms-salas:
+    build: ./ms-salas
+    container_name: ms-salas
+    ports:
+      - "3003:3003"
+    env_file:
+      - .env
+    environment:
+      - MONGO_URI=mongodb://${MONGO_ROOT_USERNAME:-admin}:${MONGO_ROOT_PASSWORD:-changeme}@mongodb:27017/boleteria-salas?authSource=admin
+      - MS_SALAS_URL=http://ms-salas:3003
+      - PORT=3003
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    networks:
+      - boleteria-net
+
+  ms-reservas:
+    build: ./ms-reservas
+    container_name: ms-reservas
+    ports:
+      - "3004:3004"
+    env_file:
+      - .env
+    environment:
+      - MONGO_URI=mongodb://${MONGO_ROOT_USERNAME:-admin}:${MONGO_ROOT_PASSWORD:-changeme}@mongodb:27017/boleteria-reservas?authSource=admin
+      - JWT_SECRET=${JWT_SECRET}
+      - PELICULAS_URL=http://ms-peliculas:3002
+      - MS_SALAS_URL=http://ms-salas:3003
+      - PORT=3004
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      ms-peliculas:
+        condition: service_started
+      ms-salas:
+        condition: service_started
+    networks:
+      - boleteria-net
+
+  scraper:
+    build: ./ms-peliculas/scraper
+    container_name: boleteria-scraper
+    env_file:
+      - .env
+    environment:
+      - MONGO_URI=mongodb://${MONGO_ROOT_USERNAME:-admin}:${MONGO_ROOT_PASSWORD:-changeme}@mongodb:27017/boleteria-peliculas?authSource=admin
+      - PELICULAS_URL=http://ms-peliculas:3002
+      - SCRAPER_SECRET_TOKEN=${SCRAPER_SECRET_TOKEN}
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      ms-peliculas:
+        condition: service_started
+    networks:
+      - boleteria-net
+    profiles:
+      - tools
+
+  ml-train:
+    build: ./ml-pipeline
+    container_name: boleteria-ml-train
+    env_file:
+      - .env
+    environment:
+      - MONGO_URI=mongodb://${MONGO_ROOT_USERNAME:-admin}:${MONGO_ROOT_PASSWORD:-changeme}@mongodb:27017/boleteria-peliculas?authSource=admin
+      - DB_NAME=boleteria-peliculas
+      - MODELO_VERSION=${MODELO_VERSION}
+      - LATENT_DIM=${LATENT_DIM}
+      - EMBEDDING_MODEL=${EMBEDDING_MODEL}
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      ms-peliculas:
+        condition: service_started
+    networks:
+      - boleteria-net
+    profiles:
+      - tools
+
+  frontend:
+    build: ./frontend
+    container_name: boleteria-frontend
+    ports:
+      - "5500:80"
+    env_file:
+      - .env
+    environment:
+      - ENV_PELICULAS_URL=${PELICULAS_URL:-http://localhost:3002}
+      - ENV_USUARIOS_URL=${USUARIOS_URL:-http://localhost:3001}
+      - ENV_SALAS_URL=${SALAS_URL:-http://localhost:3003}
+      - ENV_RESERVAS_URL=${RESERVAS_URL:-http://localhost:3004}
+    depends_on:
+      - ms-usuarios
+      - ms-peliculas
+      - ms-salas
+      - ms-reservas
+    networks:
+      - boleteria-net
+
+volumes:
+  mongo-data:
+
+networks:
+  boleteria-net:
+    driver: bridge
