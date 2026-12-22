@@ -1,0 +1,33 @@
+name: ML Train (gratis)
+
+on:
+  schedule:
+    - cron: '0 2 * * 0'
+  workflow_dispatch:
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout repositorio
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Instalar dependencias de Python
+        working-directory: ./ml-pipeline
+        run: pip install -r requirements.txt
+
+      - name: Ejecutar entrenamiento de autoencoder
+        working-directory: ./ml-pipeline
+        run: python train.py
+        env:
+          MONGO_URI: ${{ secrets.MONGO_URI }}
+          DB_NAME: boleteria-peliculas
+          MODELO_VERSION: autoencoder-v1
+          LATENT_DIM: '128'
+          EMBEDDING_MODEL: paraphrase-multilingual-MiniLM-L12-v2
