@@ -96,19 +96,30 @@ router.post('/funciones/:id/asientos', async (req, res) => {
       return res.status(404).json({ mensaje: 'Funcion no encontrada' });
     }
 
+    const asientosYaOcupados = [];
+    const asientosNuevos = [];
+
     for (const asiento of asientos) {
       const yaOcupado = funcion.asientosOcupados.some(
         a => a.fila === asiento.fila && a.columna === asiento.columna
       );
       if (yaOcupado) {
-        return res.status(400).json({
-          mensaje: `Asiento fila ${asiento.fila}, columna ${asiento.columna} ya esta ocupado`
-        });
+        asientosYaOcupados.push(asiento);
+      } else {
+        funcion.asientosOcupados.push(asiento);
+        asientosNuevos.push(asiento);
       }
-      funcion.asientosOcupados.push(asiento);
     }
 
     await funcion.save();
+    
+    if (asientosYaOcupados.length > 0) {
+      return res.status(400).json({
+        mensaje: `Algunos asientos ya estaban ocupados: ${asientosYaOcupados.map(a => `fila ${a.fila}, columna ${a.columna}`).join(', ')}`,
+        asientosReservados: asientosNuevos.length
+      });
+    }
+
     res.json({ mensaje: 'Asientos reservados correctamente', funcion });
   } catch (error) {
     res.status(500).json({ mensaje: 'Error del servidor', error: error.message });

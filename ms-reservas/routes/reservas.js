@@ -236,6 +236,10 @@ router.put('/:id/confirmar', verificarToken, async (req, res) => {
       return res.status(403).json({ mensaje: 'No tienes permiso para confirmar esta reserva' });
     }
 
+    if (reserva.codigoConfirmado) {
+      return res.status(400).json({ mensaje: 'La reserva ya ha sido confirmada' });
+    }
+
     reserva.codigoConfirmado = true;
     await reserva.save();
     res.json({ mensaje: 'Boleto confirmado exitosamente', reserva });
