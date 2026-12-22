@@ -27,7 +27,7 @@ jobs:
         run: python train.py
         env:
           MONGO_URI: ${{ secrets.MONGO_URI }}
-          DB_NAME: boleteria-peliculas
+          DB_NAME: test
           MODELO_VERSION: autoencoder-v1
           LATENT_DIM: '128'
           EMBEDDING_MODEL: paraphrase-multilingual-MiniLM-L12-v2
